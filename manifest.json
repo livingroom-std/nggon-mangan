@@ -1,0 +1,29 @@
+{
+  "name": "Kuliner, Place To Go & Hotel",
+  "short_name": "Kuliner & Place",
+  "description": "Daftar pribadi kuliner, destinasi wisata, dan hotel yang tersinkronisasi ke Google Sheets.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF1CC",
+  "theme_color": "#FFF1CC",
+  "lang": "id",
+    "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
