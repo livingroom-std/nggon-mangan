@@ -1,0 +1,3046 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF1CC">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kuliner & Place">
+  <title>Kuliner, Place To Go &amp; Hotel</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --outer-bg: #C8BFFA;
+      --outer-bg-2: #D8D1FD;
+      --canvas: #FFFFFF;
+      --cream: #FFF1CC;
+      --cream-card: #FFF0C8;
+      --cream-border: #F4DFA8;
+      --purple: #7F63E8;
+      --purple-light: #937AF1;
+      --purple-deep: #5843A8;
+      --purple-text: #4B3F6B;
+      --orange: #EE832A;
+      --orange-bar: #F59642;
+      --orange-deep: #C96614;
+      --teal: #0F766E;
+      --teal-mid: #169B8F;
+      --teal-soft: #E5F7F3;
+      --teal-soft-2: #D2EFE9;
+      --teal-border: #82CBC0;
+      --teal-lip: #A7DCD3;
+      --teal-deep: #0E4E49;
+      --label-warm: #A47024;
+      --muted: #7C7394;
+      --white: #FFFFFF;
+      --danger: #C63B32;
+      --ok-bg: #DCFCE7;
+      --ok-fg: #166534;
+      --ok-bd: #86EFAC;
+      --no-bg: #FEE2E2;
+      --no-fg: #991B1B;
+      --no-bd: #FCA5A5;
+      --shadow-card: 0 8px 20px rgba(91, 69, 168, 0.14);
+      --shadow-orange: 0 8px 20px rgba(238, 131, 42, 0.22);
+      --shadow-canvas: 0 18px 46px rgba(72, 54, 140, 0.22);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(160deg, var(--outer-bg) 0%, var(--outer-bg-2) 100%);
+      color: var(--purple-text);
+      line-height: 1.4;
+      padding: 0;
+    }
+
+    .app-shell {
+      max-width: 820px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--canvas);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 600px) {
+      body { padding: 18px 16px 24px; }
+      .app-shell {
+        min-height: calc(100vh - 42px);
+        border-radius: 30px;
+        box-shadow: var(--shadow-canvas);
+        overflow: hidden;
+      }
+    }
+
+    .hero-cream {
+      background: var(--cream);
+      border-radius: 0 0 28px 28px;
+      padding: calc(18px + env(safe-area-inset-top)) 18px 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--purple-deep);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      font-size: 0.77rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .hero-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .squircle-btn {
+      width: 37px;
+      height: 37px;
+      border-radius: 12px;
+      border: none;
+      background: var(--white);
+      color: var(--purple-deep);
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(91, 69, 168, 0.12);
+      transition: transform 0.12s ease;
+    }
+    .squircle-btn.orange-accent {
+      background: var(--orange);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(238, 131, 42, 0.28);
+    }
+    .squircle-btn:active { transform: scale(0.92); }
+
+    .orange-strip {
+      background: var(--orange);
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .orange-strip::-webkit-scrollbar { display: none; }
+
+    #cityChips {
+      margin-top: 8px;
+      background: var(--teal-soft);
+      border: 1.5px solid #B3E2D9;
+      padding: 6px;
+    }
+    #cityChips .strip-chip { color: var(--teal-deep); }
+    #cityChips .strip-chip.active {
+      background: var(--teal);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(15, 118, 110, 0.28);
+    }
+
+    .strip-chip {
+      flex: 0 0 auto;
+      border: none;
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s;
+    }
+    .strip-chip:active { transform: scale(0.95); }
+    .strip-chip.active {
+      background: var(--white);
+      color: var(--orange-deep);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    main { padding: 18px 16px 24px; flex: 1; }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .meta-title { font-size: 0.92rem; font-weight: 800; color: var(--orange-deep); }
+    .meta-title.city-label { color: var(--teal); }
+    .meta-title.rekap-label { color: var(--purple-deep); }
+    .meta-date { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-align: right; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card {
+      border: 3px solid transparent;
+      border-radius: 22px;
+      padding: 15px 14px;
+      text-align: left;
+      color: var(--white);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .summary-card:active { transform: scale(0.97); }
+    .summary-card.purple {
+      background: linear-gradient(155deg, #8E74F4 0%, var(--purple) 100%);
+      box-shadow: var(--shadow-card);
+    }
+    .summary-card.orange {
+      background: linear-gradient(155deg, #FA9E4A 0%, var(--orange) 100%);
+      box-shadow: var(--shadow-orange);
+    }
+    .summary-card.active-ring { border-color: var(--purple-deep); }
+    .summary-card.orange.active-ring { border-color: #B44D00; }
+
+    .sum-kicker { font-size: 0.76rem; font-weight: 650; opacity: 0.92; }
+    .sum-big { font-size: 1.24rem; font-weight: 850; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 4px; }
+    .sum-sub { font-size: 0.72rem; opacity: 0.92; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sum-sub.wrap { white-space: normal; line-height: 1.3; }
+
+    .main-view-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #F4F0FE;
+      padding: 5px;
+      border-radius: 18px;
+      border: 1.5px solid #E3DCFA;
+      margin-bottom: 14px;
+    }
+    .view-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 10px 10px;
+      border-radius: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .view-tab-btn.active.cities {
+      background: var(--teal);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+    .view-tab-btn.active.rekap {
+      background: var(--purple);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(127, 99, 232, 0.28);
+    }
+
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, #D9EEE9 18%, #D9EEE9 82%, transparent 100%);
+      margin: 4px 0 14px;
+    }
+
+    .utility-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pill-info {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #F1ECFE;
+      color: var(--purple-deep);
+      padding: 5px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-pill-info button {
+      border: none;
+      background: var(--purple);
+      color: var(--white);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .utility-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+
+    .soft-select {
+      border: 1px solid #E5DDFB;
+      background: #F7F4FF;
+      color: var(--purple-deep);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #F7F4FF;
+      border: 1px solid #E5DDFB;
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mode-btn.active { background: var(--purple); color: var(--white); }
+
+    .city-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 14px;
+      row-gap: 24px;
+      padding-top: 12px;
+    }
+
+    .city-tile {
+      position: relative;
+      border: 2px solid var(--teal-border);
+      border-radius: 0 22px 12px 22px;
+      min-height: 82px;
+      padding: 18px 14px;
+      background:
+        radial-gradient(circle at 98% 110%, rgba(255, 255, 255, 0.75) 0 24px, transparent 25px),
+        radial-gradient(circle at 98% 110%, rgba(15, 118, 110, 0.08) 0 40px, transparent 41px),
+        linear-gradient(155deg, #F0FBF8 0%, var(--teal-soft-2) 100%);
+      color: var(--teal-deep);
+      font-family: inherit;
+      font-size: clamp(0.98rem, 2.8vw, 1.14rem);
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      word-break: break-word;
+      box-shadow: 0 5px 0 var(--teal-lip), 0 10px 18px rgba(15, 118, 110, 0.10);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+    }
+    .city-tile::before {
+      content: "";
+      position: absolute;
+      top: -11px;
+      left: -2px;
+      width: 42%;
+      max-width: 86px;
+      height: 11px;
+      border-radius: 9px 9px 0 0;
+      background: linear-gradient(180deg, #1EAB9E 0%, var(--teal) 100%);
+      pointer-events: none;
+    }
+    .city-tile::after {
+      content: "";
+      position: absolute;
+      top: 11px;
+      right: 12px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal-mid);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .city-tile:hover { border-color: var(--teal-mid); }
+    .city-tile:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--teal-lip), 0 5px 10px rgba(15, 118, 110, 0.12);
+    }
+
+    .rekap-filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 2px 10px;
+      margin-bottom: 6px;
+    }
+    .rekap-filter-strip::-webkit-scrollbar { display: none; }
+    .rekap-chip {
+      flex: 0 0 auto;
+      border: 1.5px solid #E5DDFB;
+      background: #F9F7FF;
+      color: var(--purple-text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 750;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .rekap-chip:active { transform: scale(0.95); }
+    .rekap-chip.active {
+      background: var(--purple-deep);
+      color: var(--white);
+      border-color: var(--purple-deep);
+    }
+    .rekap-chip.chip-approved.active { background: #15803D; border-color: #15803D; color: #FFFFFF; }
+    .rekap-chip.chip-not-approved.active { background: #B91C1C; border-color: #B91C1C; color: #FFFFFF; }
+
+    .tier-section { margin-bottom: 18px; }
+    .tier-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 14px;
+      margin-bottom: 9px;
+      border: 1.5px solid transparent;
+    }
+    .tier-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .tier-title { font-size: 0.9rem; font-weight: 850; line-height: 1.2; }
+    .tier-subtitle { font-size: 0.71rem; font-weight: 700; opacity: 0.85; }
+    .tier-count {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      white-space: nowrap;
+    }
+
+    .tier-header.t-wbb { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+    .tier-header.t-cf  { background: #CCFBF1; color: #115E59; border-color: #5EEAD4; }
+    .tier-header.t-gbp { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+    .tier-header.t-na  { background: #FFEDD5; color: #9A3412; border-color: #FDBA74; }
+    .tier-header.t-rr  { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+    .tier-header.t-unrated { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
+
+    .city-view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .back-city-btn {
+      border: 1.5px solid #B0E0D7;
+      background: var(--teal-soft);
+      color: var(--teal-deep);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease;
+    }
+    .back-city-btn:active { transform: scale(0.95); }
+    .city-view-title { display: flex; align-items: center; gap: 8px; }
+    .city-view-name { font-size: 1.06rem; font-weight: 850; color: var(--teal-deep); }
+
+    .city-section { margin-bottom: 20px; }
+    .search-city-heading {
+      padding: 6px 2px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .city-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.04rem;
+      font-weight: 850;
+      color: var(--teal-deep);
+    }
+    .city-badge {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid #B3E2D9;
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .group-label { font-size: 0.8rem; font-weight: 800; margin: 6px 0 8px 4px; letter-spacing: 0.01em; }
+    .group-label.todo { color: var(--purple); }
+    .group-label.done { color: var(--orange-deep); margin-top: 12px; }
+
+    .rows-wrap { display: flex; flex-direction: column; gap: 9px; }
+
+    .place-row { display: flex; align-items: flex-start; gap: 10px; animation: popIn 0.2s ease; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .check-btn {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      margin-top: 6px;
+      border-radius: 11px;
+      border: 2px solid #9681E9;
+      background: var(--white);
+      color: var(--purple);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .check-btn:active { transform: scale(0.9); }
+    .check-btn.done { border-radius: 50%; border-color: #C4934E; color: #A87022; background: #FFFDF6; }
+    .check-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .pill-card {
+      flex: 1;
+      min-width: 0;
+      border-radius: 20px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pill-card.todo {
+      background: var(--purple);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(127, 99, 232, 0.22);
+    }
+    .pill-card.done {
+      background: var(--cream-card);
+      color: var(--purple-text);
+      border: 1px solid var(--cream-border);
+    }
+
+    .pill-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .pill-name { margin: 0; font-size: 0.96rem; font-weight: 780; word-break: break-word; flex: 1 1 120px; }
+    .mini-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    .tag-pill {
+      font-size: 0.69rem;
+      font-weight: 750;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      line-height: 1.25;
+      border: none;
+      font-family: inherit;
+    }
+    .tag-pill.clickable { cursor: pointer; }
+    .tag-pill.clickable:active { transform: scale(0.95); }
+
+    .pill-card.todo .tag-pill.cat-kuliner { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+    .pill-card.todo .tag-pill.cat-place { background: rgba(255, 241, 204, 0.92); color: var(--orange-deep); }
+    .pill-card.todo .tag-pill.cat-hotel { background: #E0F2FE; color: #0369A1; }
+    .pill-card.todo .tag-pill.cat-city { background: #CCFBF1; color: #0F766E; }
+    .pill-card.todo .tag-pill.rate { background: #FFF1CC; color: #8C5500; }
+
+    .pill-card.done .tag-pill.cat-kuliner { background: #FCE0B9; color: #A64F0F; }
+    .pill-card.done .tag-pill.cat-place { background: #E9E2FD; color: var(--purple-deep); }
+    .pill-card.done .tag-pill.cat-hotel { background: #DBEAFE; color: #1D4ED8; }
+    .pill-card.done .tag-pill.cat-city { background: #E5F7F3; color: #0F766E; border: 1px solid #99DDD2; }
+    .pill-card.done .tag-pill.rate { background: #FFFFFF; color: #A86A08; }
+
+    .tag-pill.rev-wbb { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .tag-pill.rev-cf  { background: #CCFBF1; color: #115E59; border: 1px solid #5EEAD4; }
+    .tag-pill.rev-gbp { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+    .tag-pill.rev-na  { background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
+    .tag-pill.rev-rr  { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .tag-pill.rev-app { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .tag-pill.rev-not { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+
+    .pill-card.todo .tag-pill.rev-empty {
+      border: 1px dashed rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+    .pill-card.done .tag-pill.rev-empty {
+      border: 1px dashed #B9975B;
+      background: rgba(255, 255, 255, 0.75);
+      color: #8C682F;
+    }
+
+    .pill-info { font-size: 0.78rem; border-radius: 11px; padding: 6px 9px; white-space: pre-line; word-break: break-word; }
+    .pill-card.todo .pill-info { background: rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.96); }
+    .pill-card.done .pill-info { background: rgba(255, 255, 255, 0.68); color: var(--purple-text); }
+    .pill-info details summary { cursor: pointer; font-weight: 700; list-style: none; }
+    .pill-info details summary::-webkit-details-marker { display: none; }
+    .hours-more { margin-top: 4px; line-height: 1.45; }
+
+    .pill-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .pill-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .p-link {
+      text-decoration: none;
+      font-size: 0.74rem;
+      font-weight: 750;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill-card.todo .p-link { background: var(--white); color: var(--purple-deep); }
+    .pill-card.done .p-link.maps { background: var(--purple); color: var(--white); }
+    .pill-card.done .p-link.ig { background: var(--orange); color: var(--white); }
+
+    .pill-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .p-act { border: none; background: transparent; font-size: 0.74rem; font-weight: 750; padding: 4px 8px; border-radius: 999px; cursor: pointer; }
+    .pill-card.todo .p-act { color: rgba(255, 255, 255, 0.92); }
+    .pill-card.todo .p-act:hover { background: rgba(255, 255, 255, 0.16); }
+    .pill-card.todo .p-act.del { color: #FFE3DF; }
+    .pill-card.done .p-act { color: #7C6E95; }
+    .pill-card.done .p-act:hover { background: rgba(0, 0, 0, 0.05); }
+    .pill-card.done .p-act.del { color: var(--danger); }
+
+    .compact-mode .pill-info { display: none; }
+    .compact-mode .pill-card { padding: 9px 13px; border-radius: 18px; }
+    .compact-mode .pill-footer { margin-top: 0; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: 22px;
+      background: #F8F5FF;
+      border: 2px dashed #D8CEFB;
+      color: var(--muted);
+    }
+    .empty-state h2 { margin: 0 0 6px; font-size: 1.02rem; color: var(--purple-deep); }
+    .empty-state .mini-setup-btn {
+      margin-top: 12px;
+      border: none;
+      background: var(--purple);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 30;
+      width: calc(100% - 24px);
+      max-width: 788px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      pointer-events: none;
+    }
+
+    .purple-search {
+      flex: 1;
+      min-width: 0;
+      pointer-events: auto;
+      background: var(--purple-light);
+      border-radius: 999px;
+      padding: 6px 14px 6px 6px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 10px 24px rgba(91, 69, 168, 0.3);
+    }
+    .search-icon-circle {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--purple);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .purple-search input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--white);
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      padding: 6px 0;
+    }
+    .purple-search input::placeholder { color: rgba(255, 255, 255, 0.86); }
+
+    .add-pill-btn {
+      flex: 0 0 auto;
+      pointer-events: auto;
+      border: none;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: var(--white);
+      padding: 0 8px 0 15px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(238, 131, 42, 0.36);
+      transition: transform 0.12s ease;
+    }
+    .add-pill-btn:active { transform: scale(0.94); }
+    .add-plus-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--orange);
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(71, 56, 128, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 18px; }
+    }
+
+    .form-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--white);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 18px 44px rgba(51, 39, 98, 0.3);
+      animation: slideUp 0.22s ease;
+    }
+    @media (min-width: 600px) { .form-sheet { border-radius: 28px; } }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.85; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .form-top { padding: 18px 20px 14px; display: flex; align-items: center; gap: 12px; position: relative; }
+    .close-x {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #F4F0FE;
+      color: var(--purple-deep);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .form-heading { margin: 0; font-size: 1.24rem; font-weight: 850; color: var(--purple); line-height: 1.2; padding-right: 36px; }
+    .review-submeta { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-top: 3px; }
+
+    .form-cream-body, .simple-sheet-body {
+      background: var(--cream);
+      border-radius: 28px 28px 0 0;
+      padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 600px) {
+      .form-cream-body, .simple-sheet-body { border-radius: 28px; padding-bottom: 22px; }
+    }
+
+    .approval-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .appr-btn {
+      border: 2px solid #E5D7B8;
+      background: var(--white);
+      color: var(--purple-text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 850;
+      padding: 13px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .appr-btn:active { transform: scale(0.97); }
+    .appr-btn.yes.active {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      border-color: #16A34A;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.18);
+    }
+    .appr-btn.no.active {
+      background: var(--no-bg);
+      color: var(--no-fg);
+      border-color: #DC2626;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.18);
+    }
+
+    .tier-options-wrap { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .tier-opt-btn {
+      width: 100%;
+      border: 2px solid #F3E2BA;
+      background: var(--white);
+      color: var(--purple-text);
+      font-family: inherit;
+      padding: 11px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .tier-opt-btn:active { transform: scale(0.98); }
+    .tier-opt-left { display: flex; align-items: center; gap: 10px; }
+    .tier-opt-icon { font-size: 1.25rem; }
+    .tier-opt-title { font-size: 0.94rem; font-weight: 850; }
+    .tier-opt-desc { font-size: 0.74rem; color: var(--muted); font-weight: 650; }
+    .tier-opt-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #D5C8AE;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: transparent;
+    }
+    .tier-opt-btn.selected.t-wbb { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+    .tier-opt-btn.selected.t-cf  { background: #CCFBF1; border-color: #0F766E; color: #115E59; }
+    .tier-opt-btn.selected.t-gbp { background: #FEF3C7; border-color: #D97706; color: #92400E; }
+    .tier-opt-btn.selected.t-na  { background: #FFEDD5; border-color: #EA580C; color: #9A3412; }
+    .tier-opt-btn.selected.t-rr  { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
+    .tier-opt-btn.selected .tier-opt-desc { color: inherit; opacity: 0.85; }
+    .tier-opt-btn.selected .tier-opt-check { background: currentColor; border-color: currentColor; color: #FFFFFF; }
+    .tier-opt-btn.selected .tier-opt-check::after { content: "✓"; color: #FFFFFF; }
+
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 750;
+      color: var(--label-warm);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .check-inline input { width: 18px; height: 18px; accent-color: var(--purple); cursor: pointer; }
+
+    .review-empty-hint {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1.5px dashed #E5C88B;
+      border-radius: 14px;
+      padding: 13px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #8F6E35;
+      margin-bottom: 14px;
+    }
+
+    .import-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #FFFFFF;
+      padding: 5px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      border: 1.5px solid #F3E2BA;
+    }
+    .import-tab {
+      border: none;
+      background: transparent;
+      color: var(--label-warm);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .import-tab.active {
+      background: var(--purple);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(127, 99, 232, 0.28);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--label-warm); margin-bottom: 5px; padding-left: 2px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid #F3E2BA;
+      background: var(--white);
+      color: var(--purple-text);
+      font-size: 0.91rem;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+      box-shadow: 0 2px 6px rgba(164, 112, 36, 0.05);
+    }
+    .field input::placeholder, .field textarea::placeholder { color: #B5A6C9; font-weight: 500; }
+    .field textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.79rem; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(127, 99, 232, 0.16);
+    }
+    .field-hint { font-size: 0.72rem; color: #8F6E35; margin-top: 4px; padding-left: 2px; }
+
+    .gmaps-row { display: flex; gap: 8px; }
+    .gmaps-row input { flex: 1; }
+
+    .btn-fetch {
+      flex: 0 0 auto;
+      border: none;
+      background: var(--purple);
+      color: var(--white);
+      border-radius: 13px;
+      padding: 0 13px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(127, 99, 232, 0.25);
+    }
+    .btn-fetch:disabled { opacity: 0.6; cursor: wait; }
+
+    .label-flex { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+    .label-flex label { margin-bottom: 0; }
+    .mini-pill-link {
+      border: none;
+      background: var(--white);
+      color: var(--purple-deep);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .row-2-even { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-2-rate { display: grid; grid-template-columns: 104px 1fr; gap: 10px; }
+
+    .info-banner {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 650;
+      padding: 9px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      background: var(--white);
+      color: var(--orange-deep);
+      border: 1.5px solid #F6C595;
+    }
+    .info-banner.ok { color: var(--purple-deep); border-color: #C7B9F9; }
+    .info-banner.show { display: block; }
+
+    .setup-box-note {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid #E5D7B8;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 0.74rem;
+      color: #6B5227;
+      margin-bottom: 13px;
+      line-height: 1.45;
+    }
+
+    .btn-install-pwa {
+      width: 100%;
+      margin-top: 10px;
+      height: 46px;
+      border-radius: 999px;
+      border: 2px solid var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal-deep);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+    }
+    .btn-install-pwa.show { display: block; }
+
+    .submit-pill {
+      width: 100%;
+      margin-top: 8px;
+      height: 52px;
+      border: none;
+      border-radius: 999px;
+      background: var(--orange);
+      color: var(--white);
+      padding: 0 9px 0 22px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: var(--shadow-orange);
+    }
+    .submit-pill:disabled { opacity: 0.65; cursor: wait; }
+    .submit-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--orange);
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .btn-ghost-cancel {
+      width: 100%;
+      margin-top: 6px;
+      border: none;
+      background: transparent;
+      color: var(--label-warm);
+      font-size: 0.84rem;
+      font-weight: 750;
+      padding: 8px;
+      cursor: pointer;
+    }
+    .btn-ghost-danger {
+      width: 100%;
+      margin-top: 4px;
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 750;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-soft {
+      flex: 1;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: var(--white);
+      color: var(--purple-deep);
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-soft.purple { background: var(--purple); color: var(--white); }
+    .btn-soft.danger { background: var(--danger); color: var(--white); }
+    .btn-soft:disabled { opacity: 0.6; cursor: wait; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--purple-deep);
+      color: var(--white);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      display: none;
+    }
+    .toast.error { background: var(--danger); }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-cream">
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title">Kuliner, Place &amp; Hotel</h1>
+          <div class="hero-sub" id="summaryText">Memuat daftar tempat...</div>
+        </div>
+        <div class="hero-icons">
+          <button type="button" class="squircle-btn orange-accent" id="quickImportBtn" title="Paste Pintar &amp; Impor JSON">&#9889;</button>
+          <button type="button" class="squircle-btn" id="randomBtn" title="Pilih acak">&#127922;</button>
+          <button type="button" class="squircle-btn" id="refreshBtn" title="Muat ulang">&#x21bb;</button>
+          <button type="button" class="squircle-btn" id="settingsBtn" title="Pengaturan koneksi &amp; aplikasi">&#9881;</button>
+        </div>
+      </div>
+
+      <div class="orange-strip" id="categoryChips">
+        <button type="button" class="strip-chip active" data-cat="ALL">Semua</button>
+        <button type="button" class="strip-chip" data-cat="Kuliner">Kuliner</button>
+        <button type="button" class="strip-chip" data-cat="Place To Go">Place To Go</button>
+        <button type="button" class="strip-chip" data-cat="Hotel">Hotel</button>
+      </div>
+
+      <div class="orange-strip" id="cityChips">
+        <button type="button" class="strip-chip active" data-city="ALL">Semua Kota</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="meta-row">
+        <span class="meta-title">Ringkasan</span>
+        <span class="meta-date" id="metaProgress">0 tempat</span>
+      </div>
+
+      <div class="summary-grid">
+        <button type="button" class="summary-card purple" id="cardUnvisited">
+          <span class="sum-kicker">Belum Dikunjungi</span>
+          <span class="sum-big" id="countUnvisited">0 Tempat</span>
+          <span class="sum-sub wrap" id="subUnvisited">Kuliner 0 · Place 0 · Hotel 0</span>
+          <span class="sum-sub" id="previewUnvisited">Ketuk untuk memfilter</span>
+        </button>
+
+        <button type="button" class="summary-card orange" id="cardVisited">
+          <span class="sum-kicker">Sudah Dikunjungi</span>
+          <span class="sum-big" id="countVisited">0 Tempat</span>
+          <span class="sum-sub wrap" id="subVisited">Kuliner 0 · Place 0 · Hotel 0</span>
+          <span class="sum-sub" id="previewVisited">0% selesai</span>
+        </button>
+      </div>
+
+      <div class="main-view-tabs">
+        <button type="button" class="view-tab-btn active cities" id="tabViewCities">&#128193; Daftar Kota</button>
+        <button type="button" class="view-tab-btn rekap" id="tabViewRekap">&#127942; Rekap Rating</button>
+      </div>
+
+      <div class="utility-bar" id="utilityBar">
+        <div id="activeFilterBar"></div>
+        <div class="utility-right" id="utilityRight">
+          <select class="soft-select" id="sortSelect" aria-label="Urutkan">
+            <option value="name">A–Z</option>
+            <option value="review">Rekomendasi ↓</option>
+            <option value="rating">Rating Maps ↓</option>
+            <option value="newest">Terbaru</option>
+          </select>
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="viewDetailBtn">Rinci</button>
+            <button type="button" class="mode-btn" id="viewCompactBtn">Ringkas</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="contentArea">
+        <div class="empty-state">
+          <h2>Memuat daftar tempat...</h2>
+          <p>Menghubungkan ke server Google Sheets.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="purple-search">
+      <div class="search-icon-circle">&#128269;</div>
+      <input type="search" id="searchInput" placeholder="Cari tempat, kota, atau rekomendasi...">
+    </div>
+    <button type="button" class="add-pill-btn" id="addBtn">
+      <span>Tambah</span>
+      <span class="add-plus-circle">+</span>
+    </button>
+  </div>
+
+  <!-- Modal Pengaturan Koneksi Apps Script (PWA) -->
+  <div class="modal-backdrop" id="setupBackdrop">
+    <div class="form-sheet" role="dialog" aria-modal="true" aria-labelledby="setupHeading">
+      <div class="form-top">
+        <button type="button" class="close-x" id="setupCloseBtn" aria-label="Tutup">&#10005;</button>
+        <div>
+          <h2 class="form-heading" id="setupHeading">Pengaturan Koneksi</h2>
+          <div class="review-submeta">Disimpan lokal di perangkat ini saja</div>
+        </div>
+      </div>
+
+      <div class="form-cream-body">
+        <div class="setup-box-note">
+          Masukkan <b>URL Web App (`/exec`)</b> dari Apps Script dan <b>SHARE_SECRET</b> milikmu. Data ini hanya tersimpan di browser/perangkat ini (<code>localStorage</code>) dan tidak pernah ditanam di kode halaman.
+        </div>
+
+        <div class="info-banner" id="sBanner"></div>
+
+        <div class="field">
+          <label for="sApiUrl">URL Web App Apps Script *</label>
+          <input type="url" id="sApiUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+          <div class="field-hint">Pastikan berakhiran <code>/exec</code> (tanpa <code>?secret=...</code>).</div>
+        </div>
+
+        <div class="field">
+          <label for="sSecret">Kode Akses (SHARE_SECRET) *</label>
+          <div class="gmaps-row">
+            <input type="password" id="sSecret" autocomplete="off" placeholder="Masukkan SHARE_SECRET">
+            <button type="button" class="btn-fetch" id="sToggleSecret" style="min-width:66px;">Lihat</button>
+          </div>
+        </div>
+
+        <button type="button" class="submit-pill" id="sSaveBtn">
+          <span id="sSaveBtnText">Tes &amp; Simpan Koneksi</span>
+          <span class="submit-circle">&#10003;</span>
+        </button>
+
+        <button type="button" class="btn-install-pwa" id="sInstallBtn">&#128242; Pasang Aplikasi di Perangkat Ini</button>
+        <button type="button" class="btn-ghost-danger" id="sResetBtn" style="display:none;">Hapus Koneksi &amp; Cache Lokal</button>
+        <button type="button" class="btn-ghost-cancel" id="sCancelBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Beri Nilai -->
+  <div class="modal-backdrop" id="reviewBackdrop">
+    <div class="form-sheet" role="dialog" aria-modal="true" aria-labelledby="reviewPlaceTitle">
+      <div class="form-top">
+        <button type="button" class="close-x" id="reviewCloseBtn" aria-label="Tutup">&#10005;</button>
+        <div>
+          <h2 class="form-heading" id="reviewPlaceTitle">Beri Nilai</h2>
+          <div class="review-submeta" id="reviewPlaceMeta"></div>
+        </div>
+      </div>
+
+      <div class="form-cream-body">
+        <div class="info-banner" id="rBanner"></div>
+
+        <div class="field">
+          <label>Keputusan Kamu</label>
+          <div class="approval-toggle">
+            <button type="button" class="appr-btn yes" id="btnApproveYes">&#9989; Approved</button>
+            <button type="button" class="appr-btn no" id="btnApproveNo">&#10060; Not Approved</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Pilih Rekomendasi</label>
+          <div id="reviewTierOptions"></div>
+        </div>
+
+        <div class="field">
+          <label for="rCatatan">Catatan Pribadi</label>
+          <textarea id="rCatatan" rows="3" placeholder="Rasa, suasana, harga, layanan, menu wajib coba..."></textarea>
+        </div>
+
+        <label class="check-inline" id="rMarkVisitedWrap">
+          <input type="checkbox" id="rMarkVisited" checked>
+          <span>Sekaligus tandai &ldquo;Sudah dikunjungi&rdquo;</span>
+        </label>
+
+        <button type="button" class="submit-pill" id="rSaveBtn">
+          <span id="rSaveBtnText">Simpan Penilaian</span>
+          <span class="submit-circle">&#10003;</span>
+        </button>
+        <button type="button" class="btn-ghost-danger" id="rClearBtn" style="display:none;">Hapus Nilai (kembalikan ke Belum Dinilai)</button>
+        <button type="button" class="btn-ghost-cancel" id="rCancelBtn">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Manual -->
+  <div class="modal-backdrop" id="formBackdrop">
+    <div class="form-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="form-top">
+        <button type="button" class="close-x" id="closeModalBtn" aria-label="Tutup">&#10005;</button>
+        <svg width="82" height="80" viewBox="0 0 96 92" fill="none" aria-hidden="true">
+          <g transform="rotate(-12 40 46)">
+            <rect x="14" y="14" width="48" height="62" rx="8" fill="#F59642"/>
+            <rect x="19" y="20" width="38" height="50" rx="5" fill="#FFFFFF"/>
+            <rect x="29" y="8" width="18" height="10" rx="4" fill="#EE832A"/>
+            <rect x="25" y="30" width="26" height="4" rx="2" fill="#7F63E8"/>
+            <rect x="25" y="40" width="26" height="4" rx="2" fill="#F59642"/>
+            <rect x="25" y="50" width="20" height="4" rx="2" fill="#7F63E8"/>
+            <rect x="25" y="60" width="24" height="4" rx="2" fill="#F59642"/>
+          </g>
+          <g transform="rotate(24 58 66)">
+            <rect x="44" y="48" width="26" height="28" rx="6" fill="#7F63E8"/>
+            <rect x="48" y="56" width="18" height="4" rx="2" fill="#FFF1CC"/>
+            <rect x="48" y="64" width="12" height="4" rx="2" fill="#FFFFFF"/>
+          </g>
+          <rect x="52" y="19" width="32" height="7" rx="3.5" fill="#937AF1"/>
+          <polygon points="52,19 45,22.5 52,26" fill="#FFF1CC"/>
+          <rect x="81" y="19" width="6" height="7" rx="2" fill="#F59642"/>
+        </svg>
+        <h2 class="form-heading" id="modalTitle">Tambah<br>Tempat Baru</h2>
+      </div>
+
+      <div class="form-cream-body">
+        <div class="info-banner" id="fetchBanner"></div>
+
+        <form id="placeForm">
+          <input type="hidden" id="editingId">
+
+          <div class="field">
+            <label for="fLinkGmaps">Link Google Maps</label>
+            <div class="gmaps-row">
+              <input type="url" id="fLinkGmaps" placeholder="https://maps.app.goo.gl/...">
+              <button type="button" class="btn-fetch" id="fetchBtn">Ambil Info</button>
+            </div>
+            <div class="field-hint">Gratis menarik Nama &amp; Kota otomatis (plus Rating &amp; Jam Buka jika Places API aktif).</div>
+          </div>
+
+          <div class="field">
+            <label for="fNama">Nama Tempat *</label>
+            <input type="text" id="fNama" required placeholder="Contoh: Kopi / Wisata / Nama Hotel">
+          </div>
+
+          <div class="field">
+            <label for="fKota">Kota *</label>
+            <input type="text" id="fKota" list="cityList" required placeholder="Contoh: Yogyakarta, Solo, Surabaya">
+            <datalist id="cityList"></datalist>
+          </div>
+
+          <div class="row-2-even">
+            <div class="field">
+              <label for="fKategori">Kategori *</label>
+              <select id="fKategori" required>
+                <option value="Kuliner">Kuliner</option>
+                <option value="Place To Go">Place To Go</option>
+                <option value="Hotel">Hotel</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fStatus">Status *</label>
+              <select id="fStatus" required>
+                <option value="Belum dikunjungi">Belum dikunjungi</option>
+                <option value="Sudah dikunjungi">Sudah dikunjungi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2-even">
+            <div class="field">
+              <label for="fApproval">Approval</label>
+              <select id="fApproval">
+                <option value="">Belum Dinilai</option>
+                <option value="Approved">Approved</option>
+                <option value="Not Approved">Not Approved</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fRekomendasi">Rekomendasi</label>
+              <select id="fRekomendasi" disabled>
+                <option value="">—</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fLinkIg">Link Instagram</label>
+            <input type="text" id="fLinkIg" placeholder="https://instagram.com/... atau @username">
+          </div>
+
+          <div class="row-2-rate">
+            <div class="field">
+              <label for="fRating">Rating Maps</label>
+              <input type="text" id="fRating" inputmode="decimal" placeholder="Mis. 4.7">
+            </div>
+            <div class="field">
+              <label for="fJamBuka">Jam Buka / Check-in</label>
+              <textarea id="fJamBuka" rows="2" placeholder="Mis. 09.00–21.00 atau CI 14.00 / CO 12.00"></textarea>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fCatatan">Catatan Singkat</label>
+            <textarea id="fCatatan" rows="2" placeholder="Menu favorit, parkir, harga kamar, sarapan..."></textarea>
+          </div>
+
+          <button type="submit" class="submit-pill" id="saveBtn">
+            <span id="saveBtnText">Simpan Tempat</span>
+            <span class="submit-circle">+</span>
+          </button>
+          <button type="button" class="btn-ghost-cancel" id="cancelBtn">Batal</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Impor Cepat -->
+  <div class="modal-backdrop" id="importBackdrop">
+    <div class="form-sheet" role="dialog" aria-modal="true">
+      <div class="form-top">
+        <button type="button" class="close-x" id="importCloseBtn" aria-label="Tutup">&#10005;</button>
+        <h2 class="form-heading">&#9889; Impor Cepat<br><span style="font-size:0.84rem;font-weight:700;color:var(--muted);">Tanpa isi form satu per satu</span></h2>
+      </div>
+
+      <div class="form-cream-body">
+        <div class="import-tabs">
+          <button type="button" class="import-tab active" id="tabQuickLink">1 Link / Teks</button>
+          <button type="button" class="import-tab" id="tabBulkJson">Borongan JSON</button>
+        </div>
+
+        <div id="panelQuickLink">
+          <div class="info-banner" id="qBanner"></div>
+          <div class="field">
+            <label for="qText">Tempel Link Maps atau Teks Share *</label>
+            <textarea id="qText" rows="3" placeholder="Contoh:&#10;https://maps.app.goo.gl/...&#10;atau: Nama Hotel | Yogyakarta | Dekat Malioboro #hotel"></textarea>
+            <div class="field-hint">Bisa pakai tag #kuliner, #wisata, #hotel, #sudah, #kota:Solo, atau ⭐4.7.</div>
+          </div>
+
+          <div class="row-2-even">
+            <div class="field">
+              <label for="qKategori">Kategori</label>
+              <select id="qKategori">
+                <option value="AUTO">Otomatis dari tag</option>
+                <option value="Kuliner">Kuliner</option>
+                <option value="Place To Go">Place To Go</option>
+                <option value="Hotel">Hotel</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qStatus">Status</label>
+              <select id="qStatus">
+                <option value="AUTO">Otomatis (Belum)</option>
+                <option value="Belum dikunjungi">Belum dikunjungi</option>
+                <option value="Sudah dikunjungi">Sudah dikunjungi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="qLinkIg">Link Instagram (opsional)</label>
+            <input type="text" id="qLinkIg" placeholder="@username atau https://instagram.com/...">
+          </div>
+
+          <div class="field">
+            <label for="qCatatan">Catatan Tambahan (opsional)</label>
+            <input type="text" id="qCatatan" placeholder="Parkir luas, sarapan enak, dekat pusat kota...">
+          </div>
+
+          <button type="button" class="submit-pill" id="qSubmitBtn">
+            <span id="qSubmitText">Ekstrak &amp; Simpan</span>
+            <span class="submit-circle">+</span>
+          </button>
+          <button type="button" class="btn-ghost-cancel" id="qCancelBtn">Batal</button>
+        </div>
+
+        <div id="panelBulkJson" style="display:none;">
+          <div class="info-banner" id="bBanner"></div>
+          <div class="field">
+            <div class="label-flex">
+              <label for="bJson">Tempel Blok JSON</label>
+              <button type="button" class="mini-pill-link" id="bCopyTemplateBtn">Isi Contoh</button>
+            </div>
+            <textarea id="bJson" class="mono" rows="7" placeholder='[&#10;  {&#10;    "nama": "Nama Tempat",&#10;    "kota": "Sleman",&#10;    "kategori": "Kuliner",&#10;    "linkGmaps": "https://maps.app.goo.gl/...",&#10;    "catatan": "Parkir luas"&#10;  }&#10;]'></textarea>
+            <div class="field-hint">Isi `"kategori"` dengan `"Kuliner"`, `"Place To Go"`, atau `"Hotel"` (opsional `"approval"` &amp; `"rekomendasi"`).</div>
+          </div>
+
+          <button type="button" class="submit-pill" id="bSubmitBtn">
+            <span id="bSubmitText">Impor Semua</span>
+            <span class="submit-circle">+</span>
+          </button>
+          <button type="button" class="btn-ghost-cancel" id="bCancelBtn">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pilih Acak -->
+  <div class="modal-backdrop" id="randomBackdrop">
+    <div class="form-sheet" role="dialog" aria-modal="true">
+      <div class="form-top">
+        <button type="button" class="close-x" id="randomCloseBtn" aria-label="Tutup">&#10005;</button>
+        <h2 class="form-heading">&#127922; Rekomendasi Acak</h2>
+      </div>
+      <div class="simple-sheet-body">
+        <div id="randomResult"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-soft" id="randomAgainBtn">Acak Lagi</button>
+          <button type="button" class="btn-soft purple" id="randomDoneBtn">Oke</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div class="modal-backdrop" id="confirmBackdrop">
+    <div class="form-sheet" role="dialog" aria-modal="true">
+      <div class="form-top">
+        <h2 class="form-heading" style="color:var(--danger);">Hapus Tempat?</h2>
+      </div>
+      <div class="simple-sheet-body">
+        <p id="confirmText" style="margin:0; font-weight:650; color:var(--purple-text);"></p>
+        <div class="btn-row">
+          <button type="button" class="btn-soft" id="confirmCancelBtn">Batal</button>
+          <button type="button" class="btn-soft danger" id="confirmDeleteBtn">Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CONFIG_KEY = 'kuliner_pwa_config_v1';
+    const CACHE_DATA_KEY = 'kuliner_pwa_places_v1';
+    const PENDING_SHARE_KEY = 'kuliner_pwa_pending_share_v1';
+
+    const TIERS = [
+      { key: 'Will be Back', approval: 'Approved', rank: 5, desc: 'Approved · Nilai tertinggi', cls: 't-wbb', badgeCls: 'rev-wbb', icon: '👑' },
+      { key: 'Comfort Food', approval: 'Approved', rank: 4, desc: 'Approved · Tertinggi kedua', cls: 't-cf', badgeCls: 'rev-cf', icon: '🥰' },
+      { key: 'Good but Pricey', approval: 'Approved', rank: 3, desc: 'Approved · Tertinggi ketiga', cls: 't-gbp', badgeCls: 'rev-gbp', icon: '💸' },
+      { key: 'Not Anymore', approval: 'Not Approved', rank: 2, desc: 'Not Approved · Terburuk kedua', cls: 't-na', badgeCls: 'rev-na', icon: '🙅' },
+      { key: 'Run..Run..', approval: 'Not Approved', rank: 1, desc: 'Not Approved · Terburuk pertama', cls: 't-rr', badgeCls: 'rev-rr', icon: '🏃' }
+    ];
+
+    const state = {
+      places: [],
+      category: 'ALL',
+      status: 'ALL',
+      city: 'ALL',
+      search: '',
+      sortBy: 'name',
+      viewMode: 'detail',
+      viewTab: 'cities',
+      rekapFilter: 'ALL',
+      pendingDeleteId: '',
+      reviewDraft: { id: '', approval: '', rekomendasi: '' }
+    };
+
+    let deferredInstallPrompt = null;
+
+    const JSON_EXAMPLE = JSON.stringify([
+      {
+        nama: 'Nama Tempat 1',
+        kota: 'Yogyakarta',
+        kategori: 'Kuliner',
+        status: 'Sudah dikunjungi',
+        approval: 'Approved',
+        rekomendasi: 'Will be Back',
+        rating: '4.7',
+        jamBuka: '09.00-21.00',
+        linkGmaps: 'https://maps.app.goo.gl/contoh',
+        linkIg: '@akun',
+        catatan: 'Catatan singkat'
+      }
+    ], null, 2);
+
+    /* =========================================================
+       KONEKSI API APPS SCRIPT + CACHE LOKAL (PENGGANTI google.script.run)
+       ========================================================= */
+    function normalizeExecUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      return s.split('?')[0].split('#')[0].trim();
+    }
+
+    function getConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.url || !parsed.secret) return null;
+        return { url: normalizeExecUrl(parsed.url), secret: String(parsed.secret).trim() };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveConfig(url, secret) {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify({
+        url: normalizeExecUrl(url),
+        secret: String(secret || '').trim()
+      }));
+    }
+
+    function clearLocalData() {
+      localStorage.removeItem(CONFIG_KEY);
+      localStorage.removeItem(CACHE_DATA_KEY);
+      state.places = [];
+    }
+
+    function loadCachedPlaces() {
+      try {
+        const raw = localStorage.getItem(CACHE_DATA_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.places)) return parsed.places;
+      } catch (e) {}
+      return [];
+    }
+
+    function saveCachedPlaces(list) {
+      try {
+        localStorage.setItem(CACHE_DATA_KEY, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          places: Array.isArray(list) ? list : []
+        }));
+      } catch (e) {}
+    }
+
+    function callApi(action, payload, options) {
+      const opts = options || {};
+      const cfg = opts.config || getConfig();
+      if (!cfg || !cfg.url || !cfg.secret) {
+        return Promise.reject(new Error('Koneksi belum diatur. Ketuk ikon ⚙ di kanan atas.'));
+      }
+
+      const body = JSON.stringify({
+        secret: cfg.secret,
+        action: action,
+        payload: payload || {}
+      });
+
+      let controller = null;
+      let timerId = null;
+      const fetchOpts = {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: body
+      };
+
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        fetchOpts.signal = controller.signal;
+        timerId = setTimeout(function() {
+          controller.abort();
+        }, 25000);
+      }
+
+      return fetch(cfg.url, fetchOpts)
+        .then(function(resp) {
+          if (timerId) clearTimeout(timerId);
+          if (!resp.ok) {
+            throw new Error('Server mengembalikan status HTTP ' + resp.status);
+          }
+          return resp.text();
+        })
+        .then(function(text) {
+          let json = null;
+          try {
+            json = JSON.parse(text);
+          } catch (e) {
+            throw new Error('Respons bukan JSON. Pastikan URL berakhiran /exec dan akses deployment disetel ke Anyone.');
+          }
+          if (json && json.ok === false && !opts.allowOkFalse) {
+            throw new Error(json.error || json.message || 'Permintaan ditolak oleh Apps Script.');
+          }
+          return json;
+        })
+        .catch(function(err) {
+          if (timerId) clearTimeout(timerId);
+          if (err && err.name === 'AbortError') {
+            throw new Error('Waktu tunggu habis. Periksa koneksi internet lalu coba lagi.');
+          }
+          throw err;
+        });
+    }
+
+    function openSetupModal(infoMsg, isOk) {
+      const cfg = getConfig();
+      document.getElementById('sApiUrl').value = cfg ? cfg.url : '';
+      document.getElementById('sSecret').value = cfg ? cfg.secret : '';
+      document.getElementById('sSecret').type = 'password';
+      document.getElementById('sToggleSecret').textContent = 'Lihat';
+      document.getElementById('sResetBtn').style.display = cfg ? 'block' : 'none';
+      document.getElementById('sInstallBtn').className = 'btn-install-pwa' + (deferredInstallPrompt ? ' show' : '');
+      setElBanner('sBanner', infoMsg || '', Boolean(isOk));
+      document.getElementById('setupBackdrop').classList.add('open');
+    }
+
+    function closeSetupModal() {
+      document.getElementById('setupBackdrop').classList.remove('open');
+    }
+
+    /* Tangkap link dari menu Bagikan Android (Share Target) */
+    function readIncomingShareParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const title = String(params.get('title') || '').trim();
+        const text = String(params.get('text') || '').trim();
+        const url = String(params.get('url') || '').trim();
+        if (!title && !text && !url) return '';
+
+        const parts = [];
+        if (title && (!text || text.toLowerCase().indexOf(title.toLowerCase()) === -1)) {
+          parts.push(title);
+        }
+        if (text) parts.push(text);
+        if (url && (!text || text.toLowerCase().indexOf(url.toLowerCase()) === -1)) {
+          parts.push(url);
+        }
+
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        return parts.join('\n').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function openSharedLinkInImport(sharedText) {
+      if (!sharedText) return;
+      document.getElementById('qText').value = sharedText;
+      openImport('quick');
+      setElBanner('qBanner', 'Link diterima dari menu Bagikan! Periksa lalu tekan Ekstrak & Simpan.', true);
+    }
+
+    function normCat(val) {
+      const s = String(val || '').trim().toLowerCase();
+      if (/hotel|penginapan|staycation|villa|resort|homestay|hostel|guest\s?house|glamping|cottage|motel|\binn\b/.test(s)) {
+        return 'Hotel';
+      }
+      if (/place|wisata|destinasi|spot|healing|mall|pantai|candi|museum/.test(s)) {
+        return 'Place To Go';
+      }
+      return 'Kuliner';
+    }
+
+    function normReview(approvalVal, recVal) {
+      const rLow = String(recVal || '').trim().toLowerCase();
+      const aLow = String(approvalVal || '').trim().toLowerCase();
+      if (/will\s*be\s*back/.test(rLow)) return { approval: 'Approved', rekomendasi: 'Will be Back' };
+      if (/comfort/.test(rLow)) return { approval: 'Approved', rekomendasi: 'Comfort Food' };
+      if (/pricey|good\s*but/.test(rLow)) return { approval: 'Approved', rekomendasi: 'Good but Pricey' };
+      if (/not\s*anymore/.test(rLow)) return { approval: 'Not Approved', rekomendasi: 'Not Anymore' };
+      if (/run/.test(rLow)) return { approval: 'Not Approved', rekomendasi: 'Run..Run..' };
+      if (aLow.indexOf('not') !== -1 || aLow === 'no') return { approval: 'Not Approved', rekomendasi: '' };
+      if (aLow.indexOf('approv') !== -1 || aLow === 'yes') return { approval: 'Approved', rekomendasi: '' };
+      return { approval: '', rekomendasi: '' };
+    }
+
+    function getTierMeta(rec) {
+      return TIERS.find(function(t) { return t.key === rec; }) || null;
+    }
+
+    function getReviewRank(p) {
+      const rev = normReview(p.approval, p.rekomendasi);
+      const meta = getTierMeta(rev.rekomendasi);
+      if (meta) return meta.rank;
+      if (rev.approval === 'Approved') return 2.5;
+      if (rev.approval === 'Not Approved') return 0.5;
+      return 0;
+    }
+
+    function esc(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHref(url) {
+      const clean = String(url || '').trim();
+      return /^https?:\/\//i.test(clean) ? esc(clean) : '';
+    }
+
+    function parseRating(val) {
+      const num = parseFloat(String(val || '').replace(',', '.'));
+      return isNaN(num) ? -1 : num;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { el.className = 'toast'; }, 3200);
+    }
+
+    function setElBanner(elId, msg, isOk) {
+      const b = document.getElementById(elId);
+      if (!msg) { b.className = 'info-banner'; b.textContent = ''; return; }
+      b.textContent = msg;
+      b.className = 'info-banner show' + (isOk ? ' ok' : '');
+    }
+
+    function getUniqueCities() {
+      const map = new Map();
+      state.places.forEach(function(p) {
+        const name = (p.kota || 'Lainnya').trim();
+        map.set(name, (map.get(name) || 0) + 1);
+      });
+      return Array.from(map.entries()).sort(function(a, b) { return a[0].localeCompare(b[0], 'id'); });
+    }
+
+    function getFilteredPlaces() {
+      const q = state.search.trim().toLowerCase();
+      return state.places.filter(function(p) {
+        const cat = normCat(p.kategori);
+        const rev = normReview(p.approval, p.rekomendasi);
+        if (state.category !== 'ALL' && cat !== state.category) return false;
+        if (state.status !== 'ALL' && p.status !== state.status) return false;
+        if (state.city !== 'ALL' && p.kota !== state.city) return false;
+        if (q) {
+          const hay = (p.nama + ' ' + p.kota + ' ' + cat + ' ' + p.status + ' ' + p.jamBuka + ' ' + p.catatan + ' ' + rev.approval + ' ' + rev.rekomendasi).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function sortPlaces(items) {
+      return items.slice().sort(function(a, b) {
+        if (state.sortBy === 'review') {
+          const rDiff = getReviewRank(b) - getReviewRank(a);
+          if (rDiff !== 0) return rDiff;
+        } else if (state.sortBy === 'rating') {
+          const diff = parseRating(b.rating) - parseRating(a.rating);
+          if (diff !== 0) return diff;
+        } else if (state.sortBy === 'newest') {
+          const dateDiff = String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+          if (dateDiff !== 0) return dateDiff;
+        }
+        return a.nama.localeCompare(b.nama, 'id');
+      });
+    }
+
+    function updateSummary() {
+      const total = state.places.length;
+      const cityCount = getUniqueCities().length;
+      const unvisited = state.places.filter(function(p) { return p.status !== 'Sudah dikunjungi'; });
+      const visited = state.places.filter(function(p) { return p.status === 'Sudah dikunjungi'; });
+      const ratedCount = state.places.filter(function(p) {
+        const rev = normReview(p.approval, p.rekomendasi);
+        return Boolean(rev.approval || rev.rekomendasi);
+      }).length;
+
+      const unKul = unvisited.filter(function(p) { return normCat(p.kategori) === 'Kuliner'; }).length;
+      const unPlc = unvisited.filter(function(p) { return normCat(p.kategori) === 'Place To Go'; }).length;
+      const unHot = unvisited.filter(function(p) { return normCat(p.kategori) === 'Hotel'; }).length;
+      const viKul = visited.filter(function(p) { return normCat(p.kategori) === 'Kuliner'; }).length;
+      const viPlc = visited.filter(function(p) { return normCat(p.kategori) === 'Place To Go'; }).length;
+      const viHot = visited.filter(function(p) { return normCat(p.kategori) === 'Hotel'; }).length;
+      const pct = total > 0 ? Math.round((visited.length / total) * 100) : 0;
+
+      document.getElementById('countUnvisited').textContent = unvisited.length + ' Tempat';
+      document.getElementById('subUnvisited').textContent = 'Kuliner ' + unKul + ' · Place ' + unPlc + ' · Hotel ' + unHot;
+      document.getElementById('previewUnvisited').textContent =
+        unvisited.length > 0 ? 'Mis. ' + unvisited[0].nama : 'Semua sudah dikunjungi!';
+
+      document.getElementById('countVisited').textContent = visited.length + ' Tempat';
+      document.getElementById('subVisited').textContent = 'Kuliner ' + viKul + ' · Place ' + viPlc + ' · Hotel ' + viHot;
+      document.getElementById('previewVisited').textContent = pct + '% selesai · ' + ratedCount + ' dinilai';
+
+      document.getElementById('metaProgress').textContent = total + ' tempat · ' + cityCount + ' kota';
+
+      document.getElementById('cardUnvisited').className =
+        'summary-card purple' + (state.status === 'Belum dikunjungi' ? ' active-ring' : '');
+      document.getElementById('cardVisited').className =
+        'summary-card orange' + (state.status === 'Sudah dikunjungi' ? ' active-ring' : '');
+
+      document.getElementById('tabViewCities').className =
+        'view-tab-btn cities' + (state.viewTab === 'cities' ? ' active' : '');
+      document.getElementById('tabViewRekap').className =
+        'view-tab-btn rekap' + (state.viewTab === 'rekap' ? ' active' : '');
+
+      const bar = document.getElementById('activeFilterBar');
+      if (state.status !== 'ALL') {
+        bar.innerHTML =
+          '<span class="filter-pill-info">' + esc(state.status) +
+          ' <button type="button" id="resetFilterBtn" title="Tampilkan semua">&times;</button></span>';
+        document.getElementById('resetFilterBtn').addEventListener('click', function() {
+          state.status = 'ALL';
+          renderList();
+        });
+      } else {
+        bar.innerHTML = '';
+      }
+    }
+
+    function renderFilterStrips() {
+      document.querySelectorAll('#categoryChips .strip-chip').forEach(function(btn) {
+        btn.className = 'strip-chip' + (btn.getAttribute('data-cat') === state.category ? ' active' : '');
+      });
+
+      const cities = getUniqueCities();
+      if (state.city !== 'ALL' && !cities.some(function(c) { return c[0] === state.city; })) {
+        state.city = 'ALL';
+      }
+
+      let html = '<button type="button" class="strip-chip' + (state.city === 'ALL' ? ' active' : '') + '" data-city="ALL">Semua Kota</button>';
+      let listHtml = '';
+      cities.forEach(function(entry) {
+        const cName = entry[0];
+        const count = entry[1];
+        html += '<button type="button" class="strip-chip' + (state.city === cName ? ' active' : '') + '" data-city="' + esc(cName) + '">' + esc(cName) + ' · ' + count + '</button>';
+        listHtml += '<option value="' + esc(cName) + '"></option>';
+      });
+      document.getElementById('cityChips').innerHTML = html;
+      document.getElementById('cityList').innerHTML = listHtml;
+    }
+
+    function renderHours(jamBuka) {
+      const clean = String(jamBuka || '').trim();
+      if (!clean) return '';
+      if (clean.indexOf('\n') !== -1) {
+        const firstLine = clean.split('\n')[0];
+        return '<div class="pill-info"><details><summary>&#128337; ' + esc(firstLine) + ' · selengkapnya</summary><div class="hours-more">' + esc(clean) + '</div></details></div>';
+      }
+      return '<div class="pill-info">&#128337; ' + esc(clean) + '</div>';
+    }
+
+    function renderReviewBadge(p) {
+      const rev = normReview(p.approval, p.rekomendasi);
+      const meta = getTierMeta(rev.rekomendasi);
+      if (meta) {
+        return '<button type="button" class="tag-pill clickable ' + meta.badgeCls + '" data-action="review" data-id="' + esc(p.id) + '" title="' + esc(rev.approval) + ' · ketuk untuk ubah nilai">' +
+          meta.icon + ' ' + esc(meta.key) + '</button>';
+      }
+      if (rev.approval === 'Approved') {
+        return '<button type="button" class="tag-pill clickable rev-app" data-action="review" data-id="' + esc(p.id) + '" title="Ketuk untuk pilih tingkat rekomendasi">&#10003; Approved</button>';
+      }
+      if (rev.approval === 'Not Approved') {
+        return '<button type="button" class="tag-pill clickable rev-not" data-action="review" data-id="' + esc(p.id) + '" title="Ketuk untuk pilih tingkat rekomendasi">&#10005; Not Approved</button>';
+      }
+      return '<button type="button" class="tag-pill clickable rev-empty" data-action="review" data-id="' + esc(p.id) + '" title="Ketuk untuk memberi nilai &amp; catatan">+ Beri Nilai</button>';
+    }
+
+    function renderPlaceRow(p, showCityBadge) {
+      const isVisited = p.status === 'Sudah dikunjungi';
+      const catLabel = normCat(p.kategori);
+      const catClass = catLabel === 'Place To Go'
+        ? 'cat-place'
+        : (catLabel === 'Hotel' ? 'cat-hotel' : 'cat-kuliner');
+      const stateClass = isVisited ? 'done' : 'todo';
+      const gmaps = safeHref(p.linkGmaps);
+      const ig = safeHref(p.linkIg);
+      const ratingText = String(p.rating === undefined || p.rating === null ? '' : p.rating).trim();
+
+      let html = '<div class="place-row">';
+      html += '<button type="button" class="check-btn ' + stateClass + '" data-action="toggle-status" data-id="' + esc(p.id) + '" title="' + (isVisited ? 'Ubah ke Belum dikunjungi' : 'Tandai Sudah dikunjungi') + '">';
+      html += isVisited ? '&#10003;' : '&#9998;';
+      html += '</button>';
+
+      html += '<article class="pill-card ' + stateClass + '">';
+      html += '<div class="pill-top">';
+      html += '<h3 class="pill-name">' + esc(p.nama) + '</h3>';
+      html += '<div class="mini-pills">';
+      if (showCityBadge) {
+        html += '<span class="tag-pill cat-city">' + esc(p.kota || 'Lainnya') + '</span>';
+      }
+      html += '<span class="tag-pill ' + catClass + '">' + esc(catLabel) + '</span>';
+      if (ratingText) {
+        html += '<span class="tag-pill rate" title="Rating Google Maps">&#9733; ' + esc(ratingText) + '</span>';
+      }
+      html += renderReviewBadge(p);
+      html += '</div></div>';
+
+      html += renderHours(p.jamBuka);
+      if (p.catatan) html += '<div class="pill-info">&#128221; ' + esc(p.catatan) + '</div>';
+
+      html += '<div class="pill-footer"><div class="pill-links">';
+      if (gmaps) html += '<a class="p-link maps" href="' + gmaps + '" target="_blank" rel="noopener noreferrer">Maps &#8599;</a>';
+      if (ig) html += '<a class="p-link ig" href="' + ig + '" target="_blank" rel="noopener noreferrer">IG &#8599;</a>';
+      html += '</div><div class="pill-actions">';
+      html += '<button type="button" class="p-act" data-action="review" data-id="' + esc(p.id) + '">Nilai</button>';
+      html += '<button type="button" class="p-act" data-action="edit" data-id="' + esc(p.id) + '">Edit</button>';
+      html += '<button type="button" class="p-act del" data-action="delete" data-id="' + esc(p.id) + '">Hapus</button>';
+      html += '</div></div></article></div>';
+      return html;
+    }
+
+    function renderGroupedPlaces(items) {
+      const sorted = sortPlaces(items);
+      const unvisited = sorted.filter(function(p) { return p.status !== 'Sudah dikunjungi'; });
+      const visited = sorted.filter(function(p) { return p.status === 'Sudah dikunjungi'; });
+      let html = '<div class="city-body' + (state.viewMode === 'compact' ? ' compact-mode' : '') + '">';
+      if (unvisited.length > 0) {
+        html += '<div class="group-label todo">Belum Dikunjungi</div><div class="rows-wrap">';
+        unvisited.forEach(function(p) { html += renderPlaceRow(p, false); });
+        html += '</div>';
+      }
+      if (visited.length > 0) {
+        html += '<div class="group-label done">Sudah Dikunjungi</div><div class="rows-wrap">';
+        visited.forEach(function(p) { html += renderPlaceRow(p, false); });
+        html += '</div>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function renderRekapView(filtered) {
+      const buckets = {
+        'Will be Back': [],
+        'Comfort Food': [],
+        'Good but Pricey': [],
+        'Not Anymore': [],
+        'Run..Run..': [],
+        'UNRATED': []
+      };
+
+      filtered.forEach(function(p) {
+        const rev = normReview(p.approval, p.rekomendasi);
+        if (rev.rekomendasi && buckets[rev.rekomendasi]) {
+          buckets[rev.rekomendasi].push(p);
+        } else {
+          buckets.UNRATED.push(p);
+        }
+      });
+
+      const approvedTotal =
+        buckets['Will be Back'].length +
+        buckets['Comfort Food'].length +
+        buckets['Good but Pricey'].length;
+      const notApprovedTotal =
+        buckets['Not Anymore'].length +
+        buckets['Run..Run..'].length;
+
+      const filterDefs = [
+        { key: 'ALL', label: 'Semua (' + filtered.length + ')', extra: '' },
+        { key: 'Approved', label: 'Approved (' + approvedTotal + ')', extra: 'chip-approved' },
+        { key: 'Not Approved', label: 'Not Approved (' + notApprovedTotal + ')', extra: 'chip-not-approved' },
+        { key: 'Will be Back', label: '👑 Will be Back (' + buckets['Will be Back'].length + ')', extra: '' },
+        { key: 'Comfort Food', label: '🥰 Comfort Food (' + buckets['Comfort Food'].length + ')', extra: '' },
+        { key: 'Good but Pricey', label: '💸 Good but Pricey (' + buckets['Good but Pricey'].length + ')', extra: '' },
+        { key: 'Not Anymore', label: '🙅 Not Anymore (' + buckets['Not Anymore'].length + ')', extra: '' },
+        { key: 'Run..Run..', label: '🏃 Run..Run.. (' + buckets['Run..Run..'].length + ')', extra: '' },
+        { key: 'UNRATED', label: 'Belum Dinilai (' + buckets.UNRATED.length + ')', extra: '' }
+      ];
+
+      let html =
+        '<div class="meta-row">' +
+        '<span class="meta-title rekap-label">Rekap Nilai Tertinggi → Not Approved</span>' +
+        '<span class="meta-date">' + approvedTotal + ' Approved · ' + notApprovedTotal + ' Not</span>' +
+        '</div>' +
+        '<div class="rekap-filter-strip">';
+
+      filterDefs.forEach(function(fd) {
+        html +=
+          '<button type="button" class="rekap-chip ' + fd.extra + (state.rekapFilter === fd.key ? ' active' : '') +
+          '" data-rekap-filter="' + esc(fd.key) + '">' + esc(fd.label) + '</button>';
+      });
+      html += '</div>';
+
+      if (filtered.length === 0) {
+        html +=
+          '<div class="empty-state">' +
+          '<h2>Belum ada data di filter ini</h2>' +
+          '<p>Coba ganti kategori, kota, atau reset filter status.</p>' +
+          '</div>';
+        return html;
+      }
+
+      const sortInsideTier = function(arr) {
+        return arr.slice().sort(function(a, b) {
+          if (state.sortBy === 'rating') {
+            const d = parseRating(b.rating) - parseRating(a.rating);
+            if (d !== 0) return d;
+          } else if (state.sortBy === 'newest') {
+            const d = String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+            if (d !== 0) return d;
+          }
+          return a.nama.localeCompare(b.nama, 'id');
+        });
+      };
+
+      const wantTier = function(tier) {
+        if (state.rekapFilter === 'ALL') return true;
+        if (state.rekapFilter === 'Approved') return tier.approval === 'Approved';
+        if (state.rekapFilter === 'Not Approved') return tier.approval === 'Not Approved';
+        return state.rekapFilter === tier.key;
+      };
+
+      let shownAny = false;
+      html += '<div class="' + (state.viewMode === 'compact' ? 'compact-mode' : '') + '">';
+
+      TIERS.forEach(function(tier) {
+        if (!wantTier(tier)) return;
+        const items = sortInsideTier(buckets[tier.key]);
+        if (items.length === 0) return;
+
+        shownAny = true;
+        html +=
+          '<section class="tier-section">' +
+          '<div class="tier-header ' + tier.cls + '">' +
+          '<div class="tier-header-left">' +
+          '<span style="font-size:1.18rem;">' + tier.icon + '</span>' +
+          '<div><div class="tier-title">' + esc(tier.key) + '</div>' +
+          '<div class="tier-subtitle">' + esc(tier.desc) + '</div></div>' +
+          '</div>' +
+          '<span class="tier-count">' + items.length + ' tempat</span>' +
+          '</div><div class="rows-wrap">';
+
+        items.forEach(function(p) { html += renderPlaceRow(p, true); });
+        html += '</div></section>';
+      });
+
+      const showUnrated = (state.rekapFilter === 'ALL' || state.rekapFilter === 'UNRATED');
+      if (showUnrated && buckets.UNRATED.length > 0) {
+        shownAny = true;
+        const unItems = sortInsideTier(buckets.UNRATED);
+        html +=
+          '<section class="tier-section">' +
+          '<div class="tier-header t-unrated">' +
+          '<div class="tier-header-left">' +
+          '<span style="font-size:1.1rem;">&#9734;</span>' +
+          '<div><div class="tier-title">Belum Dinilai</div>' +
+          '<div class="tier-subtitle">Ketuk &ldquo;+ Beri Nilai&rdquo; untuk menambahkan rekomendasi &amp; catatan</div></div>' +
+          '</div>' +
+          '<span class="tier-count">' + unItems.length + ' tempat</span>' +
+          '</div><div class="rows-wrap">';
+        unItems.forEach(function(p) { html += renderPlaceRow(p, true); });
+        html += '</div></section>';
+      }
+
+      html += '</div>';
+
+      if (!shownAny) {
+        html +=
+          '<div class="empty-state">' +
+          '<h2>Belum ada tempat di kategori nilai ini</h2>' +
+          '<p>Buka daftar tempat lalu ketuk <b>+ Beri Nilai</b> untuk mengisi penilaianmu sendiri.</p>' +
+          '</div>';
+      }
+
+      return html;
+    }
+
+    function renderList() {
+      updateSummary();
+      renderFilterStrips();
+
+      const isSearching = state.search.trim().length > 0;
+      const isCityDetail = state.city !== 'ALL';
+      const isRekap = state.viewTab === 'rekap';
+      const showListControls = isRekap || isCityDetail || isSearching;
+
+      document.getElementById('utilityRight').style.display = showListControls ? 'flex' : 'none';
+      document.getElementById('utilityBar').style.display =
+        (showListControls || state.status !== 'ALL') ? 'flex' : 'none';
+
+      document.getElementById('viewDetailBtn').className = 'mode-btn' + (state.viewMode === 'detail' ? ' active' : '');
+      document.getElementById('viewCompactBtn').className = 'mode-btn' + (state.viewMode === 'compact' ? ' active' : '');
+
+      const filtered = getFilteredPlaces();
+      const area = document.getElementById('contentArea');
+
+      if (isRekap) {
+        area.innerHTML = renderRekapView(filtered);
+        return;
+      }
+
+      if (!isCityDetail && !isSearching) {
+        if (filtered.length === 0) {
+          if (!getConfig()) {
+            area.innerHTML =
+              '<div class="section-divider"></div>' +
+              '<div class="empty-state">' +
+              '<h2>Hubungkan ke Apps Script dulu</h2>' +
+              '<p>Masukkan URL <code>/exec</code> dan <code>SHARE_SECRET</code> sekali saja agar daftar sinkron dengan Google Sheets.</p>' +
+              '<button type="button" class="mini-setup-btn" id="emptySetupBtn">&#9881; Atur Koneksi</button>' +
+              '</div>';
+            return;
+          }
+          area.innerHTML =
+            '<div class="section-divider"></div>' +
+            '<div class="empty-state">' +
+            '<h2>' + (state.places.length === 0 ? 'Belum ada daftar tempat' : 'Belum ada data di filter ini') + '</h2>' +
+            '<p>' + (state.places.length === 0 ? 'Ketuk tombol ⚡ untuk Impor Cepat, atau "Tambah +" di kanan bawah.' : 'Coba ganti kategori, reset filter status, atau tambah entri baru.') + '</p>' +
+            '</div>';
+          return;
+        }
+
+        const citySet = new Set();
+        filtered.forEach(function(p) {
+          citySet.add((p.kota || 'Lainnya').trim());
+        });
+        const sortedCities = Array.from(citySet).sort(function(a, b) {
+          return a.localeCompare(b, 'id');
+        });
+
+        let gridHtml =
+          '<div class="section-divider"></div>' +
+          '<div class="meta-row">' +
+          '<span class="meta-title city-label">Kota / Kabupaten</span>' +
+          '<span class="meta-date">Ketuk untuk membuka daftar</span>' +
+          '</div><div class="city-grid">';
+
+        sortedCities.forEach(function(city) {
+          gridHtml +=
+            '<button type="button" class="city-tile" data-open-city="' + esc(city) + '">' +
+            esc(city) +
+            '</button>';
+        });
+
+        gridHtml += '</div>';
+        area.innerHTML = gridHtml;
+        return;
+      }
+
+      if (isCityDetail) {
+        let html =
+          '<div class="city-view-header">' +
+          '<button type="button" class="back-city-btn" id="backToCitiesBtn">&#8592; Semua Kota</button>' +
+          '<div class="city-view-title">' +
+          '<span class="city-view-name">&#128205; ' + esc(state.city) + '</span>' +
+          '<span class="city-badge">' + filtered.length + ' tempat</span>' +
+          '</div></div>';
+
+        if (filtered.length === 0) {
+          html +=
+            '<div class="empty-state">' +
+            '<h2>Tidak ada tempat yang cocok</h2>' +
+            '<p>Coba ganti kata kunci, reset filter, atau tambah tempat baru di ' + esc(state.city) + '.</p>' +
+            '</div>';
+        } else {
+          html += renderGroupedPlaces(filtered);
+        }
+        area.innerHTML = html;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        area.innerHTML =
+          '<div class="empty-state">' +
+          '<h2>Tidak ada tempat yang cocok</h2>' +
+          '<p>Coba ganti kata kunci atau reset filter kategori/status.</p>' +
+          '</div>';
+        return;
+      }
+
+      const groups = new Map();
+      filtered.forEach(function(p) {
+        const city = (p.kota || 'Lainnya').trim();
+        if (!groups.has(city)) groups.set(city, []);
+        groups.get(city).push(p);
+      });
+
+      const sortedCities = Array.from(groups.keys()).sort(function(a, b) {
+        return a.localeCompare(b, 'id');
+      });
+
+      let searchHtml = '';
+      sortedCities.forEach(function(city) {
+        const cityItems = groups.get(city);
+        searchHtml += '<section class="city-section">';
+        searchHtml += '<div class="search-city-heading">';
+        searchHtml += '<span class="city-toggle-left">&#128205; ' + esc(city) + '</span>';
+        searchHtml += '<span class="city-badge">' + cityItems.length + ' tempat</span>';
+        searchHtml += '</div>';
+        searchHtml += renderGroupedPlaces(cityItems);
+        searchHtml += '</section>';
+      });
+
+      area.innerHTML = searchHtml;
+    }
+
+    function syncFormRecSelect(selectedRec) {
+      const appr = document.getElementById('fApproval').value;
+      const sel = document.getElementById('fRekomendasi');
+      if (!appr) {
+        sel.innerHTML = '<option value="">—</option>';
+        sel.value = '';
+        sel.disabled = true;
+        return;
+      }
+      const opts = TIERS.filter(function(t) { return t.approval === appr; });
+      let html = '<option value="">Pilih rekomendasi...</option>';
+      opts.forEach(function(t) {
+        html += '<option value="' + esc(t.key) + '">' + esc(t.key) + '</option>';
+      });
+      sel.innerHTML = html;
+      sel.disabled = false;
+      sel.value = opts.some(function(t) { return t.key === selectedRec; }) ? selectedRec : '';
+    }
+
+    function renderReviewDraftUI() {
+      const appr = state.reviewDraft.approval;
+      const rec = state.reviewDraft.rekomendasi;
+
+      document.getElementById('btnApproveYes').className = 'appr-btn yes' + (appr === 'Approved' ? ' active' : '');
+      document.getElementById('btnApproveNo').className = 'appr-btn no' + (appr === 'Not Approved' ? ' active' : '');
+
+      const box = document.getElementById('reviewTierOptions');
+      if (!appr) {
+        box.innerHTML = '<div class="review-empty-hint">Pilih <b>Approved</b> atau <b>Not Approved</b> dulu untuk menampilkan pilihan rekomendasi.</div>';
+        return;
+      }
+
+      const opts = TIERS.filter(function(t) { return t.approval === appr; });
+      let html = '<div class="tier-options-wrap">';
+      opts.forEach(function(t) {
+        const isSel = rec === t.key;
+        html +=
+          '<button type="button" class="tier-opt-btn ' + t.cls + (isSel ? ' selected' : '') + '" data-pick-tier="' + esc(t.key) + '">' +
+          '<div class="tier-opt-left">' +
+          '<span class="tier-opt-icon">' + t.icon + '</span>' +
+          '<div><div class="tier-opt-title">' + esc(t.key) + '</div>' +
+          '<div class="tier-opt-desc">' + esc(t.desc) + '</div></div>' +
+          '</div>' +
+          '<span class="tier-opt-check"></span>' +
+          '</button>';
+      });
+      html += '</div>';
+      box.innerHTML = html;
+    }
+
+    function openReviewModal(id) {
+      const item = state.places.find(function(p) { return p.id === id; });
+      if (!item) return;
+
+      const rev = normReview(item.approval, item.rekomendasi);
+      state.reviewDraft = {
+        id: item.id,
+        approval: rev.approval,
+        rekomendasi: rev.rekomendasi
+      };
+
+      document.getElementById('reviewPlaceTitle').textContent = item.nama;
+      document.getElementById('reviewPlaceMeta').textContent =
+        normCat(item.kategori) + ' · ' + (item.kota || 'Lainnya') + ' · ' + item.status;
+      document.getElementById('rCatatan').value = item.catatan || '';
+      document.getElementById('rMarkVisited').checked = item.status !== 'Sudah dikunjungi';
+      document.getElementById('rMarkVisitedWrap').style.display = item.status !== 'Sudah dikunjungi' ? 'flex' : 'none';
+      document.getElementById('rClearBtn').style.display = (rev.approval || rev.rekomendasi) ? 'block' : 'none';
+      setElBanner('rBanner', '');
+      renderReviewDraftUI();
+      document.getElementById('reviewBackdrop').classList.add('open');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('reviewBackdrop').classList.remove('open');
+    }
+
+    function pickRandom() {
+      const pool = getFilteredPlaces();
+      const box = document.getElementById('randomResult');
+      if (pool.length === 0) {
+        box.innerHTML = '<div class="empty-state"><p style="margin:0;">Tidak ada tempat yang cocok dengan filter saat ini.</p></div>';
+      } else {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        box.innerHTML =
+          '<div style="font-size:0.78rem;font-weight:800;color:var(--label-warm);margin-bottom:8px;">&#128205; ' + esc(pick.kota) + ' · ' + esc(pick.status) + '</div>' +
+          renderPlaceRow(pick, false);
+      }
+      document.getElementById('randomBackdrop').classList.add('open');
+    }
+
+    function loadData(silent) {
+      if (!getConfig()) {
+        document.getElementById('summaryText').textContent = 'Atur koneksi di ikon ⚙';
+        renderList();
+        return;
+      }
+
+      document.getElementById('summaryText').textContent = 'Menyegarkan data...';
+      callApi('list', {})
+        .then(function(res) {
+          state.places = (res && Array.isArray(res.data)) ? res.data : [];
+          saveCachedPlaces(state.places);
+          document.getElementById('summaryText').textContent =
+            state.places.length === 0 ? 'Tambahkan tempat favoritmu' : 'Tersinkronisasi dengan Google Sheets';
+          renderList();
+          if (silent) showToast('Data diperbarui');
+        })
+        .catch(function(err) {
+          if (state.places.length > 0) {
+            document.getElementById('summaryText').textContent = 'Mode offline · menampilkan data terakhir';
+          } else {
+            document.getElementById('summaryText').textContent = 'Gagal memuat data';
+          }
+          showToast('Gagal memuat: ' + (err.message || err), true);
+        });
+    }
+
+    function openForm(item) {
+      document.getElementById('placeForm').reset();
+      setElBanner('fetchBanner', '');
+      if (item) {
+        const rev = normReview(item.approval, item.rekomendasi);
+        document.getElementById('modalTitle').innerHTML = 'Edit<br>Tempat';
+        document.getElementById('saveBtnText').textContent = 'Simpan Perubahan';
+        document.getElementById('editingId').value = item.id || '';
+        document.getElementById('fNama').value = item.nama || '';
+        document.getElementById('fKota').value = item.kota || '';
+        document.getElementById('fKategori').value = normCat(item.kategori);
+        document.getElementById('fStatus').value = item.status === 'Sudah dikunjungi' ? 'Sudah dikunjungi' : 'Belum dikunjungi';
+        document.getElementById('fApproval').value = rev.approval;
+        syncFormRecSelect(rev.rekomendasi);
+        document.getElementById('fLinkGmaps').value = item.linkGmaps || '';
+        document.getElementById('fLinkIg').value = item.linkIg || '';
+        document.getElementById('fRating').value = item.rating !== undefined && item.rating !== null ? String(item.rating) : '';
+        document.getElementById('fJamBuka').value = item.jamBuka || '';
+        document.getElementById('fCatatan').value = item.catatan || '';
+      } else {
+        document.getElementById('modalTitle').innerHTML = 'Tambah<br>Tempat Baru';
+        document.getElementById('saveBtnText').textContent = 'Simpan Tempat';
+        document.getElementById('editingId').value = '';
+        document.getElementById('fKategori').value =
+          (state.category === 'Place To Go' || state.category === 'Hotel') ? state.category : 'Kuliner';
+        document.getElementById('fStatus').value = state.status === 'Sudah dikunjungi' ? 'Sudah dikunjungi' : 'Belum dikunjungi';
+        document.getElementById('fApproval').value = '';
+        syncFormRecSelect('');
+        if (state.city !== 'ALL') document.getElementById('fKota').value = state.city;
+      }
+      document.getElementById('formBackdrop').classList.add('open');
+    }
+
+    function closeForm() { document.getElementById('formBackdrop').classList.remove('open'); }
+    function closeImport() { document.getElementById('importBackdrop').classList.remove('open'); }
+    function closeRandom() { document.getElementById('randomBackdrop').classList.remove('open'); }
+
+    function openImport(tab) {
+      setElBanner('qBanner', '');
+      setElBanner('bBanner', '');
+      switchImportTab(tab || 'quick');
+      document.getElementById('importBackdrop').classList.add('open');
+    }
+
+    function switchImportTab(tab) {
+      const isQuick = tab === 'quick';
+      document.getElementById('tabQuickLink').className = 'import-tab' + (isQuick ? ' active' : '');
+      document.getElementById('tabBulkJson').className = 'import-tab' + (!isQuick ? ' active' : '');
+      document.getElementById('panelQuickLink').style.display = isQuick ? 'block' : 'none';
+      document.getElementById('panelBulkJson').style.display = isQuick ? 'none' : 'block';
+    }
+
+    function openDeleteConfirm(id) {
+      const item = state.places.find(function(p) { return p.id === id; });
+      if (!item) return;
+      state.pendingDeleteId = id;
+      document.getElementById('confirmText').textContent = 'Hapus "' + item.nama + '" (' + item.kota + ') dari daftar?';
+      document.getElementById('confirmBackdrop').classList.add('open');
+    }
+    function closeDeleteConfirm() {
+      state.pendingDeleteId = '';
+      document.getElementById('confirmBackdrop').classList.remove('open');
+    }
+
+    /* Event Listeners - Pengaturan Koneksi */
+    document.getElementById('settingsBtn').addEventListener('click', function() {
+      openSetupModal('');
+    });
+    document.getElementById('setupCloseBtn').addEventListener('click', closeSetupModal);
+    document.getElementById('sCancelBtn').addEventListener('click', closeSetupModal);
+    document.getElementById('sToggleSecret').addEventListener('click', function() {
+      const inp = document.getElementById('sSecret');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      this.textContent = show ? 'Tutup' : 'Lihat';
+    });
+
+    document.getElementById('sSaveBtn').addEventListener('click', function() {
+      const cleanUrl = normalizeExecUrl(document.getElementById('sApiUrl').value);
+      const cleanSecret = document.getElementById('sSecret').value.trim();
+
+      if (!cleanUrl || !/^https:\/\/.+\/exec$/i.test(cleanUrl)) {
+        setElBanner('sBanner', 'URL Web App harus diawali https:// dan berakhiran /exec.');
+        return;
+      }
+      if (!cleanSecret) {
+        setElBanner('sBanner', 'Masukkan SHARE_SECRET terlebih dahulu.');
+        return;
+      }
+
+      const btn = this;
+      const txtEl = document.getElementById('sSaveBtnText');
+      btn.disabled = true;
+      txtEl.textContent = 'Menghubungkan...';
+      setElBanner('sBanner', '');
+
+      callApi('ping', {}, { config: { url: cleanUrl, secret: cleanSecret } })
+        .then(function() {
+          saveConfig(cleanUrl, cleanSecret);
+          btn.disabled = false;
+          txtEl.textContent = 'Tes & Simpan Koneksi';
+          closeSetupModal();
+          showToast('Koneksi berhasil disimpan!');
+          loadData(false);
+          try {
+            const pending = sessionStorage.getItem(PENDING_SHARE_KEY);
+            if (pending) {
+              sessionStorage.removeItem(PENDING_SHARE_KEY);
+              openSharedLinkInImport(pending);
+            }
+          } catch (e) {}
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          txtEl.textContent = 'Tes & Simpan Koneksi';
+          setElBanner('sBanner', 'Gagal terhubung: ' + (err.message || err));
+        });
+    });
+
+    document.getElementById('sInstallBtn').addEventListener('click', function() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function() {
+        deferredInstallPrompt = null;
+        document.getElementById('sInstallBtn').className = 'btn-install-pwa';
+      });
+    });
+
+    document.getElementById('sResetBtn').addEventListener('click', function() {
+      clearLocalData();
+      document.getElementById('sApiUrl').value = '';
+      document.getElementById('sSecret').value = '';
+      document.getElementById('sResetBtn').style.display = 'none';
+      document.getElementById('summaryText').textContent = 'Atur koneksi di ikon ⚙';
+      setElBanner('sBanner', 'Koneksi dan cache lokal dihapus dari perangkat ini.', true);
+      renderList();
+    });
+
+    /* Event Listeners Utama */
+    document.getElementById('tabViewCities').addEventListener('click', function() {
+      state.viewTab = 'cities';
+      renderList();
+    });
+    document.getElementById('tabViewRekap').addEventListener('click', function() {
+      state.viewTab = 'rekap';
+      renderList();
+    });
+
+    document.getElementById('fApproval').addEventListener('change', function() {
+      syncFormRecSelect('');
+    });
+
+    document.getElementById('reviewCloseBtn').addEventListener('click', closeReviewModal);
+    document.getElementById('rCancelBtn').addEventListener('click', closeReviewModal);
+    document.getElementById('btnApproveYes').addEventListener('click', function() {
+      state.reviewDraft.approval = 'Approved';
+      const valid = TIERS.some(function(t) { return t.approval === 'Approved' && t.key === state.reviewDraft.rekomendasi; });
+      if (!valid) state.reviewDraft.rekomendasi = '';
+      setElBanner('rBanner', '');
+      renderReviewDraftUI();
+    });
+    document.getElementById('btnApproveNo').addEventListener('click', function() {
+      state.reviewDraft.approval = 'Not Approved';
+      const valid = TIERS.some(function(t) { return t.approval === 'Not Approved' && t.key === state.reviewDraft.rekomendasi; });
+      if (!valid) state.reviewDraft.rekomendasi = '';
+      setElBanner('rBanner', '');
+      renderReviewDraftUI();
+    });
+    document.getElementById('reviewTierOptions').addEventListener('click', function(e) {
+      const btn = e.target.closest('button[data-pick-tier]');
+      if (!btn) return;
+      state.reviewDraft.rekomendasi = btn.getAttribute('data-pick-tier');
+      setElBanner('rBanner', '');
+      renderReviewDraftUI();
+    });
+
+    document.getElementById('rSaveBtn').addEventListener('click', function() {
+      if (!state.reviewDraft.approval) {
+        setElBanner('rBanner', 'Pilih Approved atau Not Approved terlebih dahulu.');
+        return;
+      }
+      if (!state.reviewDraft.rekomendasi) {
+        setElBanner('rBanner', 'Pilih salah satu tingkat rekomendasi di atas.');
+        return;
+      }
+
+      const btn = this;
+      const txtEl = document.getElementById('rSaveBtnText');
+      btn.disabled = true;
+      txtEl.textContent = 'Menyimpan...';
+      setElBanner('rBanner', '');
+
+      const payload = {
+        id: state.reviewDraft.id,
+        approval: state.reviewDraft.approval,
+        rekomendasi: state.reviewDraft.rekomendasi,
+        catatan: document.getElementById('rCatatan').value.trim(),
+        markVisited: document.getElementById('rMarkVisited').checked
+      };
+
+      callApi('review', payload)
+        .then(function(res) {
+          btn.disabled = false;
+          txtEl.textContent = 'Simpan Penilaian';
+          state.places = (res && Array.isArray(res.data)) ? res.data : state.places;
+          saveCachedPlaces(state.places);
+          closeReviewModal();
+          renderList();
+          showToast('Tersimpan: ' + payload.approval + ' · ' + payload.rekomendasi);
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          txtEl.textContent = 'Simpan Penilaian';
+          setElBanner('rBanner', 'Gagal menyimpan: ' + (err.message || err));
+        });
+    });
+
+    document.getElementById('rClearBtn').addEventListener('click', function() {
+      const btn = this;
+      btn.disabled = true;
+      callApi('review', {
+        id: state.reviewDraft.id,
+        approval: '',
+        rekomendasi: '',
+        catatan: document.getElementById('rCatatan').value.trim(),
+        markVisited: false
+      })
+        .then(function(res) {
+          btn.disabled = false;
+          state.places = (res && Array.isArray(res.data)) ? res.data : state.places;
+          saveCachedPlaces(state.places);
+          closeReviewModal();
+          renderList();
+          showToast('Penilaian dihapus (kembali ke Belum Dinilai)');
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          setElBanner('rBanner', 'Gagal menghapus nilai: ' + (err.message || err));
+        });
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', function() { loadData(true); });
+    document.getElementById('quickImportBtn').addEventListener('click', function() {
+      if (!getConfig()) { openSetupModal('Atur koneksi terlebih dahulu sebelum menambah tempat.'); return; }
+      openImport('quick');
+    });
+    document.getElementById('importCloseBtn').addEventListener('click', closeImport);
+    document.getElementById('qCancelBtn').addEventListener('click', closeImport);
+    document.getElementById('bCancelBtn').addEventListener('click', closeImport);
+    document.getElementById('tabQuickLink').addEventListener('click', function() { switchImportTab('quick'); });
+    document.getElementById('tabBulkJson').addEventListener('click', function() { switchImportTab('bulk'); });
+
+    document.getElementById('randomBtn').addEventListener('click', pickRandom);
+    document.getElementById('randomAgainBtn').addEventListener('click', pickRandom);
+    document.getElementById('randomCloseBtn').addEventListener('click', closeRandom);
+    document.getElementById('randomDoneBtn').addEventListener('click', closeRandom);
+
+    document.getElementById('cardUnvisited').addEventListener('click', function() {
+      state.status = state.status === 'Belum dikunjungi' ? 'ALL' : 'Belum dikunjungi';
+      renderList();
+    });
+    document.getElementById('cardVisited').addEventListener('click', function() {
+      state.status = state.status === 'Sudah dikunjungi' ? 'ALL' : 'Sudah dikunjungi';
+      renderList();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', function(e) { state.search = e.target.value; renderList(); });
+    document.getElementById('sortSelect').addEventListener('change', function(e) { state.sortBy = e.target.value; renderList(); });
+    document.getElementById('viewDetailBtn').addEventListener('click', function() { state.viewMode = 'detail'; renderList(); });
+    document.getElementById('viewCompactBtn').addEventListener('click', function() { state.viewMode = 'compact'; renderList(); });
+
+    document.getElementById('categoryChips').addEventListener('click', function(e) {
+      const btn = e.target.closest('.strip-chip');
+      if (!btn) return;
+      state.category = btn.getAttribute('data-cat');
+      renderList();
+    });
+    document.getElementById('cityChips').addEventListener('click', function(e) {
+      const btn = e.target.closest('.strip-chip');
+      if (!btn) return;
+      state.city = btn.getAttribute('data-city');
+      renderList();
+    });
+
+    function handleCardAction(e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return false;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+
+      if (action === 'review') {
+        closeRandom();
+        openReviewModal(id);
+      } else if (action === 'edit') {
+        const item = state.places.find(function(p) { return p.id === id; });
+        if (item) {
+          closeRandom();
+          openForm(item);
+        }
+      } else if (action === 'delete') {
+        closeRandom();
+        openDeleteConfirm(id);
+      } else if (action === 'toggle-status') {
+        const item = state.places.find(function(p) { return p.id === id; });
+        if (!item) return true;
+        const nextStatus = item.status === 'Sudah dikunjungi' ? 'Belum dikunjungi' : 'Sudah dikunjungi';
+        btn.disabled = true;
+        callApi('toggleStatus', { id: id, nextStatus: nextStatus })
+          .then(function(res) {
+            state.places = (res && Array.isArray(res.data)) ? res.data : state.places;
+            saveCachedPlaces(state.places);
+            renderList();
+            if (document.getElementById('randomBackdrop').classList.contains('open')) {
+              const updated = state.places.find(function(p) { return p.id === id; });
+              if (updated) {
+                document.getElementById('randomResult').innerHTML =
+                  '<div style="font-size:0.78rem;font-weight:800;color:var(--label-warm);margin-bottom:8px;">&#128205; ' + esc(updated.kota) + ' · ' + esc(updated.status) + '</div>' +
+                  renderPlaceRow(updated, false);
+              }
+            }
+            showToast(nextStatus === 'Sudah dikunjungi' ? 'Ditandai sudah dikunjungi' : 'Diubah ke belum dikunjungi');
+          })
+          .catch(function(err) {
+            btn.disabled = false;
+            showToast('Gagal mengubah status: ' + (err.message || err), true);
+          });
+      }
+      return true;
+    }
+
+    document.getElementById('contentArea').addEventListener('click', function(e) {
+      if (e.target.closest('#emptySetupBtn')) {
+        openSetupModal('');
+        return;
+      }
+      const rekapChip = e.target.closest('button[data-rekap-filter]');
+      if (rekapChip) {
+        state.rekapFilter = rekapChip.getAttribute('data-rekap-filter');
+        renderList();
+        return;
+      }
+      const tileBtn = e.target.closest('button[data-open-city]');
+      if (tileBtn) {
+        state.city = tileBtn.getAttribute('data-open-city');
+        renderList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const backBtn = e.target.closest('#backToCitiesBtn');
+      if (backBtn) {
+        state.city = 'ALL';
+        renderList();
+        return;
+      }
+      handleCardAction(e);
+    });
+    document.getElementById('randomResult').addEventListener('click', handleCardAction);
+
+    document.getElementById('addBtn').addEventListener('click', function() {
+      if (!getConfig()) { openSetupModal('Atur koneksi terlebih dahulu sebelum menambah tempat.'); return; }
+      openForm(null);
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', closeForm);
+    document.getElementById('cancelBtn').addEventListener('click', closeForm);
+    document.getElementById('confirmCancelBtn').addEventListener('click', closeDeleteConfirm);
+
+    ['setupBackdrop', 'formBackdrop', 'reviewBackdrop', 'importBackdrop', 'randomBackdrop', 'confirmBackdrop'].forEach(function(id) {
+      document.getElementById(id).addEventListener('click', function(e) {
+        if (e.target === this) this.classList.remove('open');
+      });
+    });
+
+    document.getElementById('fetchBtn').addEventListener('click', function() {
+      const btn = this;
+      const url = document.getElementById('fLinkGmaps').value.trim();
+      const nama = document.getElementById('fNama').value.trim();
+      const kota = document.getElementById('fKota').value.trim();
+
+      if (!url && !nama) {
+        setElBanner('fetchBanner', 'Tempel link Google Maps terlebih dahulu.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memuat...';
+      setElBanner('fetchBanner', '');
+
+      callApi('fetchInfo', { url: url, nama: nama, kota: kota }, { allowOkFalse: true })
+        .then(function(res) {
+          btn.disabled = false;
+          btn.textContent = 'Ambil Info';
+          if (!res || !res.ok) {
+            setElBanner('fetchBanner', (res && (res.message || res.error)) || 'Info belum berhasil diambil.');
+            return;
+          }
+          if (res.nama && !document.getElementById('fNama').value.trim()) {
+            document.getElementById('fNama').value = res.nama;
+          }
+          if (res.kota && !document.getElementById('fKota').value.trim()) {
+            document.getElementById('fKota').value = res.kota;
+          }
+          if (res.rating) document.getElementById('fRating').value = res.rating;
+          if (res.jamBuka) document.getElementById('fJamBuka').value = res.jamBuka;
+          setElBanner('fetchBanner', res.message || 'Info berhasil diambil!', true);
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Ambil Info';
+          setElBanner('fetchBanner', 'Error: ' + (err.message || err));
+        });
+    });
+
+    document.getElementById('qSubmitBtn').addEventListener('click', function() {
+      const btn = this;
+      const txtEl = document.getElementById('qSubmitText');
+      const rawText = document.getElementById('qText').value.trim();
+      if (!rawText) {
+        setElBanner('qBanner', 'Tempel link Google Maps atau teks tempat terlebih dahulu.');
+        return;
+      }
+
+      btn.disabled = true;
+      txtEl.textContent = 'Memproses...';
+      setElBanner('qBanner', '');
+
+      callApi('quickAdd', {
+        text: rawText,
+        kategori: document.getElementById('qKategori').value,
+        status: document.getElementById('qStatus').value,
+        linkIg: document.getElementById('qLinkIg').value.trim(),
+        catatan: document.getElementById('qCatatan').value.trim()
+      })
+        .then(function(res) {
+          btn.disabled = false;
+          txtEl.textContent = 'Ekstrak & Simpan';
+          state.places = (res && Array.isArray(res.data)) ? res.data : state.places;
+          saveCachedPlaces(state.places);
+          document.getElementById('qText').value = '';
+          document.getElementById('qLinkIg').value = '';
+          document.getElementById('qCatatan').value = '';
+          closeImport();
+          renderList();
+          const label = res && res.message
+            ? res.message
+            : ('Tersimpan: ' + (res && res.item ? (res.item.nama + ' (' + res.item.kota + ')') : 'Tempat'));
+          showToast(label);
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          txtEl.textContent = 'Ekstrak & Simpan';
+          setElBanner('qBanner', 'Gagal: ' + (err.message || err));
+        });
+    });
+
+    document.getElementById('bCopyTemplateBtn').addEventListener('click', function() {
+      document.getElementById('bJson').value = JSON_EXAMPLE;
+      setElBanner('bBanner', 'Contoh format JSON diisi ke kotak. Ganti nilainya lalu tekan Impor Semua.', true);
+    });
+
+    document.getElementById('bSubmitBtn').addEventListener('click', function() {
+      const btn = this;
+      const txtEl = document.getElementById('bSubmitText');
+      const rawJson = document.getElementById('bJson').value.trim();
+      if (!rawJson) {
+        setElBanner('bBanner', 'Tempel blok JSON terlebih dahulu.');
+        return;
+      }
+
+      btn.disabled = true;
+      txtEl.textContent = 'Mengimpor...';
+      setElBanner('bBanner', '');
+
+      callApi('bulkSave', { items: rawJson })
+        .then(function(res) {
+          btn.disabled = false;
+          txtEl.textContent = 'Impor Semua';
+          state.places = (res && Array.isArray(res.data)) ? res.data : state.places;
+          saveCachedPlaces(state.places);
+          document.getElementById('bJson').value = '';
+          closeImport();
+          renderList();
+          showToast((res.count || 0) + ' tempat berhasil diimpor!');
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          txtEl.textContent = 'Impor Semua';
+          setElBanner('bBanner', 'Gagal: ' + (err.message || err));
+        });
+    });
+
+    document.getElementById('placeForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      const saveText = document.getElementById('saveBtnText');
+      const oldText = saveText.textContent;
+
+      const payload = {
+        id: document.getElementById('editingId').value,
+        nama: document.getElementById('fNama').value.trim(),
+        kota: document.getElementById('fKota').value.trim(),
+        kategori: document.getElementById('fKategori').value,
+        status: document.getElementById('fStatus').value,
+        approval: document.getElementById('fApproval').value,
+        rekomendasi: document.getElementById('fRekomendasi').value,
+        linkGmaps: document.getElementById('fLinkGmaps').value.trim(),
+        linkIg: document.getElementById('fLinkIg').value.trim(),
+        rating: document.getElementById('fRating').value.trim(),
+        jamBuka: document.getElementById('fJamBuka').value.trim(),
+        catatan: document.getElementById('fCatatan').value.trim()
+      };
+
+      saveBtn.disabled = true;
+      saveText.textContent = 'Menyimpan...';
+
+      callApi('save', payload)
+        .then(function(res) {
+          saveBtn.disabled = false;
+          saveText.textContent = oldText;
+          state.places = (res && Array.isArray(res.data)) ? res.data : state.places;
+          saveCachedPlaces(state.places);
+          closeForm();
+          renderList();
+          showToast(payload.id ? 'Perubahan disimpan' : 'Tempat berhasil ditambahkan');
+        })
+        .catch(function(err) {
+          saveBtn.disabled = false;
+          saveText.textContent = oldText;
+          showToast('Gagal menyimpan: ' + (err.message || err), true);
+        });
+    });
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+      const btn = this;
+      const id = state.pendingDeleteId;
+      if (!id) return;
+      btn.disabled = true;
+      btn.textContent = 'Menghapus...';
+
+      callApi('delete', { id: id })
+        .then(function(res) {
+          btn.disabled = false;
+          btn.textContent = 'Hapus';
+          state.places = (res && Array.isArray(res.data)) ? res.data : state.places;
+          saveCachedPlaces(state.places);
+          closeDeleteConfirm();
+          renderList();
+          showToast('Tempat dihapus');
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Hapus';
+          showToast('Gagal menghapus: ' + (err.message || err), true);
+        });
+    });
+
+    /* Registrasi Install Prompt & Service Worker */
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('sInstallBtn');
+      if (installBtn) installBtn.className = 'btn-install-pwa show';
+    });
+
+    window.addEventListener('appinstalled', function() {
+      deferredInstallPrompt = null;
+      const installBtn = document.getElementById('sInstallBtn');
+      if (installBtn) installBtn.className = 'btn-install-pwa';
+      showToast('Aplikasi berhasil dipasang!');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function(err) {
+          console.warn('Registrasi SW dilewati:', err);
+        });
+      });
+    }
+
+    /* Inisialisasi Awal */
+    (function init() {
+      const cached = loadCachedPlaces();
+      if (cached.length > 0) {
+        state.places = cached;
+        renderList();
+      }
+
+      const incomingShare = readIncomingShareParams();
+
+      if (!getConfig()) {
+        if (incomingShare) {
+          try { sessionStorage.setItem(PENDING_SHARE_KEY, incomingShare); } catch (e) {}
+        }
+        renderList();
+        document.getElementById('summaryText').textContent = 'Atur koneksi di ikon ⚙';
+        openSetupModal(
+          incomingShare
+            ? 'Link Maps sudah diterima! Atur URL /exec & SHARE_SECRET dulu agar langsung tersimpan.'
+            : 'Selamat datang! Masukkan URL /exec & SHARE_SECRET untuk mulai menyinkronkan data.',
+          true
+        );
+        return;
+      }
+
+      loadData(false);
+      if (incomingShare) {
+        openSharedLinkInImport(incomingShare);
+      }
+    })();
+  </script>
+</body>
+</html>
